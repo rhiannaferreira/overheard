@@ -1,0 +1,952 @@
+/* Fonts are bundled (SIL OFL, see assets/fonts) so the Reddit webview never needs an external request. */
+@font-face {
+  font-family: 'Bricolage Grotesque Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('../assets/fonts/bricolage-grotesque-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'DM Sans Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 1000;
+  src: url('../assets/fonts/dm-sans-latin-wght-normal.woff2')
+    format('woff2-variations');
+}
+
+/* ==========================================================================
+   Overheard: a late-night group chat. Midnight plum, hot-pink bleeps.
+   ========================================================================== */
+
+:root {
+  --bg: #150e2b;
+  --bg-2: #1f1640;
+  --panel: #241a4a;
+  --panel-2: #2e2358;
+  --line: rgba(255, 255, 255, 0.09);
+  --text: #f7f2ff;
+  --text-2: #c9bfeb;
+  --muted: #9b90c2;
+  --hot: #ff3d7f;
+  --hot-deep: #c41c5a;
+  --sun: #ffd23f;
+  --mint: #3ee0b0;
+  --mint-deep: #13a57c;
+  --bad: #ff6b6b;
+  --radius: 22px;
+  --radius-sm: 14px;
+  --shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+  --font-display:
+    'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif,
+    system-ui, sans-serif;
+  --font-body:
+    'DM Sans Variable', 'DM Sans', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background:
+    radial-gradient(
+      120% 60% at 100% 0%,
+      rgba(255, 61, 127, 0.18),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 50% at 0% 100%,
+      rgba(62, 224, 176, 0.1),
+      transparent 60%
+    ),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.oh-muted {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.oh-center {
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- chrome */
+
+.oh-app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 14px 40px;
+}
+
+.oh-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.oh-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.oh-logo__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--sun);
+  color: var(--bg);
+  transform: rotate(-6deg);
+  box-shadow: 0 4px 0 #b8901a;
+}
+
+.oh-logo small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--bg);
+  background: var(--text);
+  padding: 2px 8px;
+  border-radius: 999px;
+  letter-spacing: 0;
+}
+
+.oh-chip {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.oh-loading {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--text-2);
+}
+
+/* -------------------------------------------------------------- buttons */
+
+.oh-btn {
+  border: 0;
+  border-radius: 16px;
+  padding: 13px 20px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    opacity 0.2s;
+}
+
+.oh-btn--hot {
+  background: var(--hot);
+  color: #fff;
+  box-shadow:
+    0 5px 0 var(--hot-deep),
+    0 16px 30px -12px rgba(255, 61, 127, 0.7);
+}
+
+.oh-btn--hot:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--hot-deep);
+}
+
+.oh-btn--ghost {
+  background: transparent;
+  color: var(--text);
+  border: 2px solid var(--line);
+}
+
+.oh-btn--wide {
+  width: 100%;
+}
+
+.oh-btn:disabled {
+  opacity: 0.45;
+}
+
+/* ---------------------------------------------------------------- bleep */
+
+.oh-bleep {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 1.45em;
+  padding: 0 9px;
+  margin: 0 2px;
+  vertical-align: -0.3em;
+  border-radius: 999px;
+  background: var(--hot);
+  box-shadow:
+    0 0 0 2px rgba(255, 61, 127, 0.25),
+    0 0 18px rgba(255, 61, 127, 0.45);
+}
+
+.oh-bleep i {
+  display: block;
+  width: 5px;
+  height: calc(var(--h) * 1.05em);
+  border-radius: 2px;
+  background: #fff;
+  animation: oh-wave 1.1s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+  transform-origin: center;
+}
+
+.oh-bleep--big {
+  font-size: 2.2rem;
+}
+
+@keyframes oh-wave {
+  from {
+    transform: scaleY(0.7);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.oh-word {
+  display: inline-block;
+  padding: 0 8px;
+  margin: 0 1px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: #0c2a21;
+  font-weight: 800;
+  animation: oh-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+@keyframes oh-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- scene */
+
+.oh-play {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.oh-scene {
+  display: grid;
+  gap: 6px;
+}
+
+.oh-scene__where {
+  display: inline-block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.oh-scene__title {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.oh-meter {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.oh-meter i {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--panel-2);
+}
+
+.oh-meter i.is-now {
+  background: var(--sun);
+  box-shadow: 0 0 10px rgba(255, 210, 63, 0.6);
+}
+
+.oh-meter i.is-wrong {
+  background: var(--bad);
+}
+
+.oh-meter i.is-skip {
+  background: var(--muted);
+}
+
+/* --------------------------------------------------------------- thread */
+
+.oh-thread {
+  display: grid;
+  gap: 12px;
+}
+
+.oh-msg {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  align-items: start;
+}
+
+.oh-msg--fresh {
+  animation: oh-in 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) both;
+}
+
+@keyframes oh-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+.oh-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 1.25rem;
+  background: var(--panel-2);
+  box-shadow: 0 0 0 2px var(--c, var(--line));
+}
+
+.oh-msg__body {
+  min-width: 0;
+}
+
+.oh-msg__name {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--c, var(--muted));
+  margin: 0 0 3px 4px;
+}
+
+.oh-msg__name small {
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.oh-bubble {
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 6px 20px 20px 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 1.04rem;
+  line-height: 1.55;
+  box-shadow: var(--shadow);
+}
+
+.oh-msg--locked .oh-bubble {
+  background: transparent;
+  border: 2px dashed var(--line);
+  box-shadow: none;
+  padding: 9px 14px;
+}
+
+.oh-msg--locked .oh-avatar {
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--line);
+  opacity: 0.6;
+  font-size: 1rem;
+}
+
+.oh-dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 6px 0;
+}
+
+.oh-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  opacity: 0.45;
+}
+
+.oh-attempts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0 50px;
+}
+
+.oh-attempt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(155, 144, 194, 0.15);
+  color: var(--text-2);
+}
+
+.oh-attempt--wrong {
+  background: rgba(255, 107, 107, 0.15);
+  color: var(--bad);
+}
+
+/* ---------------------------------------------------------- how to play */
+
+.oh-howto {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+  border: 1px solid var(--line);
+}
+
+.oh-howto h2 {
+  font-size: 1.2rem;
+}
+
+.oh-howto ol {
+  margin: 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 8px;
+  color: var(--text-2);
+}
+
+.oh-howto b {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------- composer */
+
+.oh-composer {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: 8px;
+  margin: 4px -14px -40px;
+  padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, rgba(21, 14, 43, 0.6), var(--bg) 22%);
+  backdrop-filter: blur(6px);
+}
+
+.oh-composer__info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-2);
+}
+
+.oh-composer__info b {
+  color: var(--sun);
+}
+
+.oh-composer__row {
+  display: flex;
+  gap: 8px;
+}
+
+.oh-input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 12px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--panel-2);
+  background: var(--bg-2);
+  outline: none;
+}
+
+.oh-input:focus {
+  border-color: var(--sun);
+}
+
+.oh-input::placeholder {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.oh-input--shake {
+  animation: oh-shake 0.4s;
+  border-color: var(--sun);
+}
+
+@keyframes oh-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+.oh-skip {
+  border: 0;
+  background: none;
+  color: var(--text-2);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 4px;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.oh-skip:disabled {
+  text-decoration: none;
+  color: var(--sun);
+}
+
+/* --------------------------------------------------------------- toasts */
+
+.oh-toast {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  z-index: 20;
+  max-width: calc(100% - 28px);
+  padding: 10px 16px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.7);
+  animation: oh-in 0.3s both;
+}
+
+.oh-toast--bad {
+  background: var(--bad);
+  color: #2a0909;
+}
+
+.oh-toast--warn {
+  background: var(--sun);
+  color: #2a2006;
+}
+
+.oh-toast--good {
+  background: var(--mint);
+  color: #0c2a21;
+}
+
+/* -------------------------------------------------------------- results */
+
+.oh-results {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.oh-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 22px 18px 20px;
+  text-align: center;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(
+      100% 80% at 50% 0%,
+      rgba(62, 224, 176, 0.25),
+      transparent 70%
+    ),
+    var(--panel);
+  border: 1px solid var(--line);
+}
+
+.oh-hero--miss {
+  background:
+    radial-gradient(
+      100% 80% at 50% 0%,
+      rgba(255, 61, 127, 0.22),
+      transparent 70%
+    ),
+    var(--panel);
+}
+
+.oh-hero__kicker {
+  margin: 0;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.oh-hero__word {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  animation: oh-pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+
+.oh-hero__squares {
+  margin: 4px 0 0;
+  font-size: 1.4rem;
+  letter-spacing: 3px;
+}
+
+.oh-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 16px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.oh-hero__facts b {
+  color: var(--text);
+}
+
+.oh-hero__share {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.oh-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+
+.oh-card h2 {
+  font-size: 1.1rem;
+}
+
+.oh-aftermath {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-2);
+}
+
+.oh-thread--done .oh-bubble {
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.oh-bars {
+  display: grid;
+  gap: 5px;
+}
+
+.oh-bars__row {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.oh-bars__label {
+  color: var(--muted);
+  text-align: center;
+}
+
+.oh-bars__fill {
+  display: block;
+  min-width: 26px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  text-align: right;
+  background: var(--panel-2);
+  color: var(--text-2);
+  transition: width 0.6s;
+}
+
+.oh-bars__row.is-me .oh-bars__fill {
+  background: var(--mint);
+  color: #0c2a21;
+}
+
+.oh-board {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.oh-board li {
+  display: grid;
+  grid-template-columns: 26px 1fr auto auto 36px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+.oh-board li:nth-child(odd) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.oh-board li.is-me {
+  background: rgba(62, 224, 176, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(62, 224, 176, 0.5);
+}
+
+.oh-board__rank {
+  font-weight: 800;
+  color: var(--muted);
+  text-align: center;
+}
+
+.oh-board li:nth-child(1) .oh-board__rank {
+  color: var(--sun);
+}
+
+.oh-board__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.oh-board__lines,
+.oh-board__time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.oh-board__score {
+  text-align: right;
+  font-family: var(--font-display);
+}
+
+.oh-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.oh-stats b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.oh-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.oh-countdown {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4rem;
+  color: var(--sun);
+  font-variant-numeric: tabular-nums;
+}
+
+.oh-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.oh-confetti i {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: oh-fall 1.6s ease-in forwards;
+}
+
+@keyframes oh-fall {
+  to {
+    transform: translateY(340px) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------------- splash */
+
+.oh-splash-body {
+  overflow: hidden;
+}
+
+.oh-splash {
+  height: 100vh;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.oh-splash__title {
+  font-size: 1.7rem;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-top: 2px;
+}
+
+.oh-splash__line {
+  padding: 14px 12px;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+}
+
+.oh-splash__q {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.95rem;
+}
+
+.oh-splash__squares {
+  font-size: 1.5rem;
+  letter-spacing: 3px;
+}
+
+.oh-splash__foot {
+  margin-top: auto;
+  display: grid;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------ dev panel */
+
+.oh-dev {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  font-size: 0.8rem;
+}
+
+.oh-dev > button {
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 10px;
+  background: #000;
+  color: #fff;
+  opacity: 0.7;
+}
+
+.oh-dev__panel {
+  position: absolute;
+  right: 0;
+  bottom: 36px;
+  display: grid;
+  width: 280px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: #000;
+}
+
+.oh-dev__panel button {
+  text-align: left;
+  border: 0;
+  background: none;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+.oh-dev__panel button:hover {
+  background: #222;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (min-width: 720px) {
+  .oh-app {
+    padding-top: 22px;
+  }
+  .oh-scene__title {
+    font-size: 2.3rem;
+  }
+}

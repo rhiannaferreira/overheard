@@ -1,37 +1,23 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import type { HeardLine, Segment } from '../../shared/puzzle';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import type { Segment } from '../../shared/puzzle';
 
 export function Logo({ sub }: { sub?: string }) {
   return (
     <span className="oh-logo">
       <span className="oh-logo__mark" aria-hidden>
-        <svg width="26" height="26" viewBox="0 0 32 32">
-          <path
-            d="M16 4a10 10 0 0 0-10 10v2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <path
-            d="M16 4a10 10 0 0 1 10 10v2"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          />
-          <rect x="3" y="15" width="7" height="11" rx="3.5" fill="#ff3d7f" />
-          <rect x="22" y="15" width="7" height="11" rx="3.5" fill="#ff3d7f" />
-        </svg>
+        <i />
+        <i />
+        <i />
+        <i />
       </span>
-      <span className="oh-logo__word">Overheard</span>
+      <span className="oh-logo__word">overheard</span>
       {sub && <small>{sub}</small>}
     </span>
   );
 }
 
-/** Pseudo-random but stable bar heights for a bleep of n letters. */
-const BAR_H = [0.55, 0.9, 0.7, 1, 0.6, 0.85, 0.5, 0.95, 0.65, 0.8];
+/** Stable bar heights for a bleep of n letters. */
+const BAR_H = [0.5, 0.9, 0.65, 1, 0.55, 0.8, 0.45, 0.95, 0.6, 0.75];
 
 export function Bleep({ n, big }: { n: number; big?: boolean }) {
   return (
@@ -47,7 +33,7 @@ export function Bleep({ n, big }: { n: number; big?: boolean }) {
           style={
             {
               '--h': BAR_H[i % BAR_H.length],
-              '--d': `${(i % 5) * 90}ms`,
+              '--d': `${(i * 130) % 650}ms`,
             } as CSSProperties
           }
         />
@@ -57,76 +43,63 @@ export function Bleep({ n, big }: { n: number; big?: boolean }) {
 }
 
 export function Segments({ segs }: { segs: readonly Segment[] }) {
-  return (
-    <>
-      {segs.map((s, i) =>
-        s.t === 'text' ? (
-          <span key={i}>{s.v}</span>
-        ) : s.t === 'bleep' ? (
-          <Bleep key={i} n={s.n} />
-        ) : (
-          <mark key={i} className="oh-word">
-            {s.v}
-          </mark>
-        )
-      )}
-    </>
-  );
+  const out: ReactNode[] = [];
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i]!;
+    if (s.t === 'text') {
+      out.push(<span key={i}>{s.v}</span>);
+      continue;
+    }
+    const el =
+      s.t === 'bleep' ? (
+        <Bleep n={s.n} />
+      ) : (
+        <mark className="oh-word">{s.v}</mark>
+      );
+    // Keep trailing punctuation on the bleep's line ("his ▮▮▮." never wraps the dot).
+    const next = segs[i + 1];
+    const punct =
+      next?.t === 'text' ? (/^[.,!?;:'’")]+/.exec(next.v)?.[0] ?? '') : '';
+    out.push(
+      <span key={i} className="oh-nowrap">
+        {el}
+        {punct}
+      </span>
+    );
+    if (punct && next?.t === 'text') {
+      out.push(<span key={`${i}r`}>{next.v.slice(punct.length)}</span>);
+      i++;
+    }
+  }
+  return <>{out}</>;
 }
 
-export function Bubble({
-  line,
-  index,
-  fresh,
+export const initials = (name: string): string =>
+  name
+    .replace(/\(.*?\)/g, '')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('');
+
+export function Avatar({
+  name,
+  color,
+  square,
 }: {
-  line: HeardLine;
-  index: number;
-  fresh?: boolean;
+  name: string;
+  color: string;
+  square?: boolean;
 }) {
-  const sp = line.speaker;
   return (
-    <div
-      className={`oh-msg${fresh ? ' oh-msg--fresh' : ''}`}
-      style={{ '--c': sp.color } as CSSProperties}
+    <span
+      className={`oh-av${square ? ' oh-av--sq' : ''}`}
+      style={{ '--c': color } as CSSProperties}
+      aria-hidden
     >
-      <span className="oh-avatar" aria-hidden>
-        {sp.avatar}
-      </span>
-      <div className="oh-msg__body">
-        <span className="oh-msg__name">
-          {sp.name}
-          <small>line {index + 1}</small>
-        </span>
-        <p className="oh-bubble">
-          <Segments segs={line.segments} />
-        </p>
-      </div>
-    </div>
-  );
-}
-
-export function LockedBubble({ index }: { index: number }) {
-  return (
-    <div
-      className="oh-msg oh-msg--locked"
-      aria-label={`Line ${index + 1}, not heard yet`}
-    >
-      <span className="oh-avatar" aria-hidden>
-        🔇
-      </span>
-      <div className="oh-msg__body">
-        <span className="oh-msg__name">
-          ???<small>line {index + 1}</small>
-        </span>
-        <p className="oh-bubble">
-          <span className="oh-dots">
-            <i />
-            <i />
-            <i />
-          </span>
-        </p>
-      </div>
-    </div>
+      {initials(name)}
+    </span>
   );
 }
 

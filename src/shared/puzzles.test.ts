@@ -22,6 +22,8 @@ describe.each(PUZZLES.map((p) => [p.id, p] as const))('%s', (_, p) => {
 
   test('every speaker exists', () => {
     for (const [who] of p.lines) expect(p.speakers[who]).toBeDefined();
+    if (p.owner) expect(p.speakers[p.owner]).toBeDefined();
+    if (p.kind === 'texts') expect(p.owner).toBeDefined();
   });
 
   test('every bleep is the answer (or a plural of it)', () => {

@@ -2,10 +2,11 @@ import { StrictMode, useEffect, useState, type MouseEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { requestExpandedMode } from '@devvit/web/client';
 import type { TodayResponse } from '../shared/api';
-import { resultSquares } from '../shared/rules';
+import { TOTAL_LINES } from '../shared/rules';
 import './styles/global.css';
 import { api } from './api';
-import { Bleep, Bubble, Logo } from './components/Bits';
+import { Bleep, Logo } from './components/Bits';
+import { Conversation } from './components/Conversation';
 
 /** Inline feed view: today's first line and a button into the full game. */
 function Splash() {
@@ -27,7 +28,7 @@ function Splash() {
   if (failed)
     return (
       <div className="oh-loading">
-        <p>Couldn't load today's puzzle. Pull to refresh.</p>
+        <p>Couldn't load today's conversation. Pull to refresh.</p>
       </div>
     );
   if (!data)
@@ -43,44 +44,32 @@ function Splash() {
   return (
     <main className="oh-splash">
       <div className="oh-top">
-        <Logo sub={`#${day.number}`} />
-        <span className="oh-chip">
-          {day.cast.map((c) => c.avatar).join(' ')}
-        </span>
+        <Logo />
+        <span className="oh-chip">No. {day.number}</span>
       </div>
-      <div>
-        <span className="oh-scene__where">
-          <span aria-hidden>📍</span> {day.setting}
-        </span>
-        <h1 className="oh-splash__title">{day.title}</h1>
+      <h1 className="oh-splash__title">{day.title}</h1>
+      <div className="oh-splash__conv">
+        <Conversation
+          day={day}
+          lines={[day.firstLine]}
+          attempts={[]}
+          locked={TOTAL_LINES - 1}
+        />
       </div>
-      <div className="oh-splash__line">
-        <Bubble line={day.firstLine} index={0} />
-      </div>
-      <p className="oh-splash__q">
-        {done ? (
-          <span className="oh-splash__squares">{resultSquares(st)}</span>
-        ) : (
-          <>
-            One word keeps getting bleeped. Each wrong guess plays another line.
-            Can you get it in one?
-          </>
-        )}
-      </p>
       <div className="oh-splash__foot">
-        <button className="oh-btn oh-btn--hot oh-btn--wide" onClick={open}>
+        <button className="oh-btn oh-btn--primary oh-btn--wide" onClick={open}>
           {done
             ? st.status === 'solved'
-              ? `Got it: ${st.score} pts · See results`
+              ? `Solved on line ${st.linesUsed} · See results`
               : 'See the word'
             : st.status === 'playing'
-              ? 'Keep listening 🎧'
-              : 'Start listening 🎧'}
+              ? 'Keep listening'
+              : 'Guess the bleeped word'}
         </button>
         <p className="oh-muted oh-center">
           {data.finishedCount > 0
-            ? `${data.finishedCount.toLocaleString()} listeners have played today`
-            : 'Be the first to crack it'}
+            ? `${data.finishedCount.toLocaleString()} listeners played today`
+            : 'One word, six lines, new every day'}
         </p>
       </div>
     </main>

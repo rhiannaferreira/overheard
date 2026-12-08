@@ -16,21 +16,16 @@ import type {
 } from '../shared/api';
 import {
   formatSeconds,
+  normalize,
   rankTitle,
-  resultSquares,
   scoreFor,
   secondsBetween,
   shareText,
   TOTAL_LINES,
 } from '../shared/rules';
 import { api, ApiError, USE_MOCKS } from './api';
-import {
-  Bleep,
-  Bubble,
-  Countdown,
-  LockedBubble,
-  Logo,
-} from './components/Bits';
+import { Bleep, Countdown, Logo } from './components/Bits';
+import { Conversation } from './components/Conversation';
 
 const DevPanel =
   import.meta.env.DEV || import.meta.env.VITE_USE_MOCKS === 'true'
@@ -170,10 +165,10 @@ export function App() {
   return (
     <div className="oh-app">
       <header className="oh-top">
-        <Logo sub={`#${data.day.number}`} />
+        <Logo />
         {stats && stats.streak > 0 && (
           <span className="oh-chip" title="Days in a row">
-            🔥 {stats.streak}
+            <i className="oh-chip__dot" /> {stats.streak} day streak
           </span>
         )}
       </header>
@@ -241,16 +236,17 @@ function Play({
   useEffect(() => {
     if (state.heard.length > prevHeard.current) {
       setFresh(state.heard.length - 1);
-      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
     prevHeard.current = state.heard.length;
   }, [state.heard.length]);
 
   const heard = state.heard.length;
   const firstBleep = day.firstLine.segments.find((s) => s.t === 'bleep');
-  const letters = firstBleep && firstBleep.t === 'bleep' ? firstBleep.n : null;
+  const letters = firstBleep && firstBleep.t === 'bleep' ? firstBleep.n : 0;
   const lastLine = heard >= day.totalLines;
   const isNew = state.status === 'new';
+  const typed = normalize(word);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -267,81 +263,84 @@ function Play({
   return (
     <main className="oh-play">
       <section className="oh-scene">
-        <span className="oh-scene__where">
-          <span aria-hidden>📍</span> {day.setting}
-        </span>
+        <p className="oh-eyebrow">
+          No. {day.number} · {day.setting.split(' · ')[0]}
+        </p>
         <h1 className="oh-scene__title">{day.title}</h1>
         <Meter heard={heard} total={day.totalLines} attempts={state.attempts} />
       </section>
 
-      <section className="oh-thread" aria-live="polite">
-        {state.heard.map((line, i) => (
-          <div key={i}>
-            <Bubble line={line} index={i} fresh={fresh === i} />
-            <Attempts
-              attempts={state.attempts.filter((a) => a.line === i + 1)}
-            />
-          </div>
-        ))}
-        {!isNew &&
-          Array.from({ length: day.totalLines - heard }, (_, i) => (
-            <LockedBubble key={`l${i}`} index={heard + i} />
-          ))}
-        <div ref={endRef} />
-      </section>
+      <Conversation
+        day={day}
+        lines={state.heard}
+        attempts={state.attempts}
+        locked={isNew ? 0 : day.totalLines - heard}
+        fresh={fresh}
+      />
+      <div ref={endRef} />
 
       {isNew ? (
         <section className="oh-howto">
-          <h2>How to play</h2>
           <ol>
             <li>
-              <b>One word</b> keeps getting <Bleep n={4} /> bleeped in this
-              conversation. Each bar is a letter.
+              <span className="oh-howto__n">1</span>
+              <span>
+                One word keeps getting bleeped <Bleep n={4} />. Each bar is a
+                letter.
+              </span>
             </li>
             <li>
-              <b>Guess it.</b> Every wrong guess plays the next line, with more
-              clues. Plurals are fine, and a small typo gets a free retry.
+              <span className="oh-howto__n">2</span>
+              <span>
+                Every wrong guess plays the next line. Plurals count, and a
+                small typo gets a free retry.
+              </span>
             </li>
             <li>
-              <b>Fewer lines, more points:</b> {scoreFor(1)} on line 1, down to{' '}
-              {scoreFor(TOTAL_LINES)} on line {TOTAL_LINES}.
+              <span className="oh-howto__n">3</span>
+              <span>
+                Fewer lines, more points: {scoreFor(1)} on line 1, down to{' '}
+                {scoreFor(TOTAL_LINES)} on line {TOTAL_LINES}.
+              </span>
             </li>
           </ol>
           <button
-            className="oh-btn oh-btn--hot oh-btn--wide"
+            className="oh-btn oh-btn--primary oh-btn--wide"
             disabled={busy}
             onClick={() => void onStart()}
           >
-            Start listening 🎧
+            Start listening
           </button>
           <p className="oh-muted oh-center">
-            Same word for everyone today ·{' '}
+            Same word for everyone today
             {data.finishedCount > 0
-              ? `${data.finishedCount.toLocaleString()} have played`
-              : 'be the first to crack it'}
+              ? ` · ${data.finishedCount.toLocaleString()} have played`
+              : ''}
           </p>
         </section>
       ) : (
         <form className="oh-composer" onSubmit={(e) => void submit(e)}>
-          <div className="oh-composer__info">
-            <span>
-              {letters ? (
-                <>
-                  <b>{letters}</b> letters
-                </>
-              ) : null}
-            </span>
-            <span>
-              Worth <b>{scoreFor(heard)} pts</b> now
-            </span>
+          <div
+            className={`oh-slots${shake ? ' is-shake' : ''}${typed.length > letters ? ' is-over' : ''}`}
+            aria-hidden
+            onClick={() => inputRef.current?.focus()}
+          >
+            {Array.from({ length: letters }, (_, i) => (
+              <span
+                key={i}
+                className={`oh-slot${typed[i] ? ' is-filled' : ''}${i === typed.length ? ' is-caret' : ''}`}
+              >
+                {typed[i] ?? ''}
+              </span>
+            ))}
           </div>
           <div className="oh-composer__row">
             <input
               ref={inputRef}
-              className={`oh-input${shake ? ' oh-input--shake' : ''}`}
+              className="oh-input"
               value={word}
               onChange={(e) => setWord(e.target.value)}
-              placeholder="Guess the bleeped word"
+              placeholder={`${letters}-letter word`}
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"
@@ -351,23 +350,38 @@ function Play({
               aria-label="Your guess"
             />
             <button
-              className="oh-btn oh-btn--hot"
+              className="oh-send"
               type="submit"
               disabled={busy || !word.trim()}
+              aria-label="Guess"
             >
-              Guess
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
+                <path
+                  d="M12 19V5M5 12l7-7 7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </button>
           </div>
-          <button
-            type="button"
-            className="oh-skip"
-            disabled={busy || lastLine}
-            onClick={() => void onSkip()}
-          >
-            {lastLine
-              ? 'Last line. One more guess.'
-              : `No idea? Hear line ${heard + 1} ⏭`}
-          </button>
+          <div className="oh-composer__foot">
+            <span>
+              Worth <b>{scoreFor(heard)}</b> pts
+            </span>
+            <button
+              type="button"
+              className="oh-skip"
+              disabled={busy || lastLine}
+              onClick={() => void onSkip()}
+            >
+              {lastLine
+                ? 'Last line, last guess'
+                : `Skip to line ${heard + 1} →`}
+            </button>
+          </div>
         </form>
       )}
     </main>
@@ -397,25 +411,9 @@ function Meter({
               : '';
         return <i key={i} className={cls} />;
       })}
-    </div>
-  );
-}
-
-function Attempts({ attempts }: { attempts: PlayerState['attempts'] }) {
-  if (!attempts.length) return null;
-  return (
-    <div className="oh-attempts">
-      {attempts.map((a, i) =>
-        a.kind === 'wrong' ? (
-          <span key={i} className="oh-attempt oh-attempt--wrong">
-            ✕ <s>{a.guess}</s>
-          </span>
-        ) : (
-          <span key={i} className="oh-attempt">
-            ⏭ skipped
-          </span>
-        )
-      )}
+      <span className="oh-meter__label">
+        Line {heard} of {total}
+      </span>
     </div>
   );
 }
@@ -442,7 +440,6 @@ function Results({
   const solved = state.status === 'solved';
   const secs = secondsBetween(state.startedAt, state.finishedAt);
   const [shared, setShared] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const text = shareText(data.day, state);
 
   const copy = async () => {
@@ -457,7 +454,7 @@ function Results({
     try {
       await api.share();
       setShared(true);
-      say({ text: 'Posted your result in the comments 🎧', tone: 'good' });
+      say({ text: 'Posted your result in the comments', tone: 'good' });
     } catch (e) {
       say({
         text: e instanceof ApiError ? e.message : "Couldn't post the comment",
@@ -466,43 +463,54 @@ function Results({
     }
   };
 
-  const lines = showAll ? reveal.lines : reveal.lines.slice(0, 3);
-
   return (
     <main className="oh-results">
-      <section className={`oh-hero${solved ? '' : ' oh-hero--miss'}`}>
-        {celebrate && solved && <Confetti />}
-        <p className="oh-hero__kicker">
+      <section className={`oh-hero${celebrate ? ' is-celebrate' : ''}`}>
+        <p className="oh-eyebrow">
+          No. {data.day.number} ·{' '}
           {solved
             ? state.linesUsed === 1
-              ? 'Got it on the very first line!'
-              : `You got it on line ${state.linesUsed}`
+              ? 'Got it on the first line'
+              : `Got it on line ${state.linesUsed}`
             : 'The word was'}
         </p>
-        <h1 className="oh-hero__word">
-          <span aria-hidden>{reveal.answerEmoji}</span> {reveal.answer}
+        <h1 className={`oh-hero__word${solved ? '' : ' is-miss'}`}>
+          {reveal.answer}
         </h1>
-        <p className="oh-hero__squares" aria-label="Your lines">
-          {resultSquares(state)}
-        </p>
-        <div className="oh-hero__facts">
-          <span>
-            <b>{state.score ?? 0}</b> pts
-          </span>
-          <span>
-            <b>{formatSeconds(secs)}</b> time
-          </span>
-          <span>
-            <b>{rankTitle(state.linesUsed)}</b>
-          </span>
+        <div className="oh-hero__squares" aria-label="Your lines">
+          {Array.from({ length: TOTAL_LINES }, (_, i) => {
+            const a = state.attempts[i];
+            const cls = a
+              ? a.kind === 'wrong'
+                ? 'is-wrong'
+                : 'is-skip'
+              : solved && i === state.attempts.length
+                ? 'is-hit'
+                : '';
+            return <i key={i} className={cls} />;
+          })}
         </div>
+        <dl className="oh-facts">
+          <div>
+            <dt>Score</dt>
+            <dd>{state.score ?? 0}</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{formatSeconds(secs)}</dd>
+          </div>
+          <div>
+            <dt>Rank</dt>
+            <dd className="oh-facts__rank">{rankTitle(state.linesUsed)}</dd>
+          </div>
+        </dl>
         <div className="oh-hero__share">
           <button
-            className="oh-btn oh-btn--hot"
+            className="oh-btn oh-btn--primary"
             onClick={() => void comment()}
             disabled={shared}
           >
-            {shared ? 'Shared ✓' : 'Share in comments'}
+            {shared ? 'Shared' : 'Share in comments'}
           </button>
           <button className="oh-btn oh-btn--ghost" onClick={() => void copy()}>
             Copy result
@@ -510,40 +518,23 @@ function Results({
         </div>
       </section>
 
-      <section className="oh-card">
-        <h2>What happened next</h2>
-        <p className="oh-aftermath">{reveal.aftermath}</p>
+      <section className="oh-after">
+        <p className="oh-eyebrow">What happened next</p>
+        <p className="oh-after__text">{reveal.aftermath}</p>
       </section>
 
-      <section className="oh-card">
-        <h2>
-          <span className="oh-muted">📍 {data.day.setting}</span>
-        </h2>
-        <div className="oh-thread oh-thread--done">
-          {lines.map((l, i) => (
-            <div key={i}>
-              <Bubble line={l} index={i} />
-              <Attempts
-                attempts={state.attempts.filter((a) => a.line === i + 1)}
-              />
-            </div>
-          ))}
-        </div>
-        {!showAll && (
-          <button
-            className="oh-btn oh-btn--ghost oh-btn--wide"
-            onClick={() => setShowAll(true)}
-          >
-            Read the whole conversation
-          </button>
-        )}
-      </section>
+      <Conversation
+        day={data.day}
+        lines={reveal.lines}
+        attempts={state.attempts}
+        locked={0}
+      />
 
       {summary && <Crowd summary={summary} mine={state.linesUsed} />}
       {summary && summary.top.length > 0 && <Board summary={summary} />}
       {stats && <Stats stats={stats} mine={state.linesUsed} />}
 
-      <section className="oh-card oh-next">
+      <section className="oh-next">
         <span>Next conversation in</span>
         <Countdown to={data.nextDayAt} />
       </section>
@@ -564,11 +555,10 @@ function Bars({ values, mine }: { values: number[]; mine: number | null }) {
           <span className="oh-bars__track">
             <span
               className="oh-bars__fill"
-              style={{ width: `${Math.max(6, (v / max) * 100)}%` }}
-            >
-              {v}
-            </span>
+              style={{ width: `${(v / max) * 100}%` }}
+            />
           </span>
+          <span className="oh-bars__n">{v}</span>
         </div>
       ))}
     </div>
@@ -586,11 +576,13 @@ function Crowd({
     ? Math.round((summary.solved / summary.players) * 100)
     : 0;
   return (
-    <section className="oh-card">
-      <h2>Today, by lines needed</h2>
-      <p className="oh-muted">
-        {summary.players.toLocaleString()} played · {pct}% got the word
-      </p>
+    <section className="oh-panel">
+      <div className="oh-panel__head">
+        <h2>Lines needed today</h2>
+        <span className="oh-muted">
+          {summary.players.toLocaleString()} played · {pct}% solved
+        </span>
+      </div>
       <Bars values={summary.byLines} mine={mine} />
     </section>
   );
@@ -605,8 +597,11 @@ function Board({ summary }: { summary: DaySummary }) {
     ...(summary.me && !meInTop ? [summary.me] : []),
   ];
   return (
-    <section className="oh-card">
-      <h2>Top listeners today</h2>
+    <section className="oh-panel">
+      <div className="oh-panel__head">
+        <h2>Top listeners</h2>
+        <span className="oh-muted">score, then time</span>
+      </div>
       <ol className="oh-board">
         {rows.map((r) => (
           <li
@@ -617,8 +612,9 @@ function Board({ summary }: { summary: DaySummary }) {
           >
             <span className="oh-board__rank">{r.rank}</span>
             <span className="oh-board__name">u/{r.username}</span>
-            <span className="oh-board__lines">line {r.linesUsed}</span>
-            <span className="oh-board__time">{formatSeconds(r.seconds)}</span>
+            <span className="oh-board__meta">
+              L{r.linesUsed} · {formatSeconds(r.seconds)}
+            </span>
             <b className="oh-board__score">{r.score}</b>
           </li>
         ))}
@@ -632,40 +628,29 @@ function Stats({ stats, mine }: { stats: PlayerStats; mine: number | null }) {
     ? Math.round((stats.solved / stats.played) * 100)
     : 0;
   return (
-    <section className="oh-card">
-      <h2>Your stats</h2>
-      <div className="oh-stats">
-        <span>
-          <b>{stats.played}</b>played
-        </span>
-        <span>
-          <b>{pct}%</b>solved
-        </span>
-        <span>
-          <b>{stats.streak}</b>streak
-        </span>
-        <span>
-          <b>{stats.maxStreak}</b>best
-        </span>
+    <section className="oh-panel">
+      <div className="oh-panel__head">
+        <h2>Your stats</h2>
       </div>
+      <dl className="oh-facts oh-facts--four">
+        <div>
+          <dt>Played</dt>
+          <dd>{stats.played}</dd>
+        </div>
+        <div>
+          <dt>Solved</dt>
+          <dd>{pct}%</dd>
+        </div>
+        <div>
+          <dt>Streak</dt>
+          <dd>{stats.streak}</dd>
+        </div>
+        <div>
+          <dt>Best</dt>
+          <dd>{stats.maxStreak}</dd>
+        </div>
+      </dl>
       <Bars values={stats.dist} mine={mine} />
     </section>
-  );
-}
-
-function Confetti() {
-  return (
-    <div className="oh-confetti" aria-hidden>
-      {Array.from({ length: 24 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            left: `${(i * 37) % 100}%`,
-            animationDelay: `${(i % 6) * 70}ms`,
-            background: ['#ff3d7f', '#ffd23f', '#22c3b5', '#9b7bff'][i % 4],
-          }}
-        />
-      ))}
-    </div>
   );
 }

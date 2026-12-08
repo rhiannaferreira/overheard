@@ -39,6 +39,7 @@ export const K = {
   player: (uid: string) => `overheard:player:${uid}`,
   names: 'overheard:names',
   post: (date: string) => `overheard:post:${date}`,
+  pin: (postId: string) => `overheard:pin:${postId}`,
   shared: (date: string, uid: string) => `overheard:shared:${date}:${uid}`,
 };
 

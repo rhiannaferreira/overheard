@@ -22,7 +22,11 @@ export function puzzleForDate(date: string): Puzzle {
 
 const lineAt = (p: Puzzle, i: number, reveal: boolean): HeardLine => {
   const [who, text] = p.lines[i]!;
-  return { speaker: p.speakers[who]!, segments: segment(text, reveal) };
+  return {
+    speaker: p.speakers[who]!,
+    me: who === p.owner,
+    segments: segment(text, reveal),
+  };
 };
 
 export function publicDay(date: string): PublicDay {
@@ -34,6 +38,8 @@ export function publicDay(date: string): PublicDay {
     title: p.title,
     setting: p.setting,
     settingEmoji: p.settingEmoji,
+    kind: p.kind,
+    room: p.room,
     cast: Object.values(p.speakers),
     totalLines: p.lines.length,
     firstLine: lineAt(p, 0, false),

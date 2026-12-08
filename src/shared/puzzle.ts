@@ -13,8 +13,16 @@ export interface Speaker {
   color: string;
 }
 
+/** Where the conversation is overheard; decides how it's drawn. */
+export type Kind = 'group' | 'texts' | 'slack' | 'live';
+
 export interface Puzzle {
   id: string;
+  kind: Kind;
+  /** Chat name, other person in a text thread, Slack channel or recording label. */
+  room: string;
+  /** Whose phone we're reading: their messages sit on the right. */
+  owner?: string;
   /** Short headline, safe to show before playing (never names the word). */
   title: string;
   /** Where we're listening in: "Group chat · Wedding Squad 💍". */
@@ -43,6 +51,8 @@ export type Segment =
 
 export interface HeardLine {
   speaker: Speaker;
+  /** Sent by the phone's owner (drawn on the right). */
+  me: boolean;
   segments: Segment[];
 }
 

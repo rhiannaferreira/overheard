@@ -10,7 +10,13 @@ A daily word puzzle for Reddit, built on Devvit Web (React, Hono, Redis). The De
 60 pts · ⏱ 0:48 · Ear to the wall
 ```
 
+Each conversation looks like the place it was overheard: an iMessage-style group chat or text thread (you're reading someone's phone, so their messages are on the right), a Slack channel, or a live recording transcript with a REC light. The design is dark and minimal so the words come first, and the only loud thing on screen is the bleep. Under the guess box, letter slots fill in as you type.
+
 After the day ends for you, you see the word, the whole conversation un-bleeped, what happened next, how everyone else did by lines needed, the day's top 10, your streak and your own line-by-line stats.
+
+## Comments
+
+When a day's post goes up, the app adds one pinned comment to it ("scores go here"). Tapping **Share** in the game posts your spoiler-free result as a reply to that pinned comment, never as a top-level comment, as the [Devvit rules](https://developers.reddit.com/docs/devvit_rules) require. The pinned comment asks players which line gave it away and what their best wrong guess was, so the replies become a conversation about the story rather than a list of the same word.
 
 ## The puzzles
 
@@ -23,7 +29,18 @@ There are 16 hand-written conversations in `src/shared/puzzles.ts`, and day N pl
 
 To add a day, add an entry to `PUZZLES` and run `npm test`.
 
-## Running it
+## Putting it on Reddit
+
+```bash
+npm ci
+npx devvit login            # opens a browser to sign in to Reddit
+npm run deploy              # type check, lint, tests, then devvit upload
+npm run dev                 # devvit playtest: installs on your test subreddit and hot-reloads
+```
+
+Installing the app posts today's puzzle automatically. To post it again by hand, open the subreddit's menu (as a moderator) and pick **Overheard: post today's word**.
+
+## Running it locally
 
 ```bash
 npm ci
@@ -41,8 +58,8 @@ On the mock server, `?day=3` opens day #3 and the **Mock** button switches days 
 
 ```
 src/shared/   puzzle.ts (model), puzzles.ts (content), rules.ts (dates, scoring, share text), engine.ts (game rules), api.ts (contract)
-src/server/   routes/api.ts (/api/day/today|start|guess|skip|share), routes/internal.ts (daily post, menu), core/store.ts (Redis)
-src/client/   App.tsx (intro, play, results), splash.tsx (feed view), components/Bits.tsx, api/ (http + mock)
+src/server/   routes/api.ts (/api/day/today|start|guess|skip|share), routes/internal.ts (daily post, menu), core/posts.ts (daily post + pinned score comment), core/store.ts (Redis)
+src/client/   App.tsx (intro, play, results), splash.tsx (feed view), components/ (Conversation, Bits), api/ (http + mock)
 ```
 
 The server never sends the word or any line a player hasn't unlocked until their day is over. The production client bundle contains no puzzle data, because only `rules.ts` is shared with it, and the mock and its puzzle list are dead code outside dev.

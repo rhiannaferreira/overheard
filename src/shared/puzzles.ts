@@ -22,6 +22,9 @@ const C = {
 export const PUZZLES: readonly Puzzle[] = [
   {
     id: 'wedding-plus-one',
+    kind: 'group',
+    room: 'Wedding Squad 💍',
+    owner: 'dana',
     title: 'The plus-one',
     setting: 'Group chat · Wedding Squad 💍',
     settingEmoji: '💍',
@@ -61,6 +64,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'campsite-intruder',
+    kind: 'group',
+    room: 'Camping Trip 🏕️',
+    owner: 'nia',
     title: 'Something in the tent',
     setting: 'Group chat · Camping Trip 🏕️',
     settingEmoji: '🏕️',
@@ -100,6 +106,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'first-date-guest',
+    kind: 'texts',
+    room: 'Kayla',
+    owner: 'bree',
     title: 'The third wheel',
     setting: 'Texts · Kayla ↔ Bree',
     settingEmoji: '🍝',
@@ -135,6 +144,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'shared-fridge',
+    kind: 'group',
+    room: 'Apt 4B 🏠',
+    owner: 'theo',
     title: 'Who ate it?',
     setting: 'Group chat · Apt 4B 🏠',
     settingEmoji: '🏠',
@@ -174,6 +186,8 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'family-dinner-bird',
+    kind: 'live',
+    room: 'Sunday dinner at Grandma Rosa’s',
     title: 'Language!',
     setting: 'Overheard · Sunday dinner at Grandma Rosa’s 🍗',
     settingEmoji: '🍗',
@@ -210,6 +224,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'family-wifi',
+    kind: 'group',
+    room: 'The Fam 👨‍👩‍👧',
+    owner: 'ava',
     title: 'Tech support',
     setting: 'Group chat · The Fam 👨‍👩‍👧',
     settingEmoji: '👨‍👩‍👧',
@@ -246,6 +263,8 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'office-haunting',
+    kind: 'slack',
+    room: 'floor-3',
     title: 'Something’s wrong on floor 3',
     setting: 'Slack · #floor-3 💼',
     settingEmoji: '💼',
@@ -285,6 +304,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'backyard-dispute',
+    kind: 'texts',
+    room: 'Linda (next door)',
+    owner: 'me',
     title: 'The view',
     setting: 'Texts · Neighbor Linda 🏡',
     settingEmoji: '🏡',
@@ -319,6 +341,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'karaoke-night',
+    kind: 'group',
+    room: 'Birthday Drinks 🎂',
+    owner: 'jules',
     title: 'Dave’s big moment',
     setting: 'Group chat · Birthday Drinks 🎂',
     settingEmoji: '🎂',
@@ -355,6 +380,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'birthday-card',
+    kind: 'group',
+    room: 'Roommates 🧹',
+    owner: 'ben',
     title: 'It’s everywhere',
     setting: 'Group chat · Roommates 🧹',
     settingEmoji: '🧹',
@@ -391,6 +419,8 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'driving-lesson',
+    kind: 'live',
+    room: 'Dashcam · Driving lesson',
     title: 'Lesson one',
     setting: 'Dashcam audio · Driving lesson 🚗',
     settingEmoji: '🚗',
@@ -426,6 +456,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'robot-escape',
+    kind: 'group',
+    room: 'Unit 3B 🏢',
+    owner: 'ella',
     title: 'It got out again',
     setting: 'Group chat · Unit 3B 🏢',
     settingEmoji: '🏢',
@@ -461,6 +494,8 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'secret-santa',
+    kind: 'slack',
+    room: 'secret-santa',
     title: 'Third year in a row',
     setting: 'Slack · #secret-santa 🎁',
     settingEmoji: '🎁',
@@ -494,6 +529,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'two-am-haircut',
+    kind: 'texts',
+    room: 'Zoe',
+    owner: 'abby',
     title: 'A 2am decision',
     setting: 'Texts · Zoe ↔ Abby',
     settingEmoji: '✂️',
@@ -525,6 +563,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'science-fair',
+    kind: 'group',
+    room: 'PTA Parents 🍎',
+    owner: 'jen',
     title: 'Small, they said',
     setting: 'Group chat · PTA Parents 🍎',
     settingEmoji: '🍎',
@@ -557,6 +598,9 @@ export const PUZZLES: readonly Puzzle[] = [
   },
   {
     id: 'holiday-backup',
+    kind: 'texts',
+    room: 'Sis',
+    owner: 'bro',
     title: 'Dad has a plan',
     setting: 'Texts · Sis ↔ Bro 🍂',
     settingEmoji: '🍂',

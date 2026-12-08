@@ -3,7 +3,7 @@
  * The client never receives the hidden word or any line it hasn't unlocked
  * until the day is over for that player.
  */
-import type { HeardLine, Speaker } from './puzzle';
+import type { HeardLine, Kind, Speaker } from './puzzle';
 
 export interface PublicDay {
   dayId: string;
@@ -14,6 +14,8 @@ export interface PublicDay {
   title: string;
   setting: string;
   settingEmoji: string;
+  kind: Kind;
+  room: string;
   /** Who's talking (names and avatars only). */
   cast: Speaker[];
   totalLines: number;

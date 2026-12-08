@@ -33,6 +33,7 @@ import {
   savePlay,
   summary,
 } from '../core/store';
+import { ensureScoreThread } from '../core/posts';
 
 export const api = new Hono();
 
@@ -180,7 +181,10 @@ api.post(
   })
 );
 
-/** Posts the spoiler-free result as a comment by the player. Once per day. */
+/**
+ * Posts the spoiler-free result as the player's reply under the app's pinned
+ * score comment (never top-level). Once per day.
+ */
 api.post(
   '/day/share',
   handle(async (c) => {
@@ -197,8 +201,9 @@ api.post(
     if (!(await redis.set(guard, '1', { nx: true })))
       throw new AppError('RATE_LIMITED', 'You already shared today');
     try {
+      const parent = await ensureScoreThread(postId, date);
       const comment = await reddit.submitComment({
-        id: postId,
+        id: parent as `t1_${string}`,
         text: shareText(publicDay(date), toState(pz, play)),
         runAs: 'USER',
       });
